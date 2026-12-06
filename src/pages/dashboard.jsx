@@ -13,7 +13,7 @@ import { useCopy, useToast } from "@/components/toast";
 import { deleteUrl, getShortUrl, getUrlData, listUrls, SHORT_HOST } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { clickCount, dailyBuckets, splitUrl } from "@/lib/format";
-import { gsap, reducedMotion, useEnter } from "@/lib/motion";
+import { gsap, guard, reducedMotion, useEnter } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 50;
@@ -246,7 +246,7 @@ export function Dashboard() {
   useLayoutEffect(() => {
     if (reducedMotion()) return;
     const tween = gsap.from(logoRef.current, { rotate: -220, scale: 0, duration: 1.1, ease: "elastic.out(1, 0.55)", clearProps: "transform" });
-    return () => { tween.progress(1).kill(); };
+    return guard(tween);
   }, []);
 
   const spinLogo = () => {

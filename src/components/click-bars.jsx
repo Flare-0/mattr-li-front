@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { usePrivacy, usePrivateBlur } from "@/components/privacy";
-import { gsap, reducedMotion } from "@/lib/motion";
+import { gsap, guard, reducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const dayLabel = (d) => d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
@@ -27,7 +27,7 @@ export function ClickBars({ buckets, className, labels = false }) {
       stagger: labels ? 0.025 : 0,
       clearProps: "transform",
     });
-    return () => { tween.progress(1).kill(); };
+    return guard(tween);
   }, [signature, labels]);
 
   return (

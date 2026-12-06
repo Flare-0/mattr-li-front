@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState } from "react";
 import { Check, CircleAlert } from "lucide-react";
-import { gsap, reducedMotion } from "@/lib/motion";
+import { gsap, guard, reducedMotion } from "@/lib/motion";
 
 const ToastContext = createContext(() => {});
 
@@ -12,7 +12,7 @@ function ToastItem({ toast }) {
     const tl = gsap.timeline();
     tl.from(el, { y: 28, scale: 0.6, opacity: 0, duration: 0.6, ease: "back.out(2.2)" })
       .from(el.querySelector("svg"), { scale: 0, rotate: -90, duration: 0.5, ease: "back.out(3)" }, 0.12);
-    return () => { tl.progress(1).kill(); };
+    return guard(tl);
   }, []);
   return (
     <div

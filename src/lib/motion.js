@@ -3,6 +3,22 @@ import gsap from "gsap";
 
 export { gsap };
 
+// Keep animations on the clock. By default GSAP stretches time after a slow frame, so in a
+// throttled tab an entrance could leave content invisible for many seconds.
+gsap.ticker.lagSmoothing(0);
+
+// Entrances start from hidden, so they must end even if no frames arrive at all:
+// a timer snaps the animation to its end state shortly after it should have finished.
+// Returns a cleanup that finishes and kills it.
+export function guard(anim) {
+  const ms = (anim.totalDuration() + (anim.delay?.() || 0)) * 1000 + 300;
+  const timer = setTimeout(() => anim.progress(1), ms);
+  return () => {
+    clearTimeout(timer);
+    anim.progress(1).kill();
+  };
+}
+
 export const reducedMotion = () =>
   typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -64,8 +80,7 @@ export function useEnter(ref, deps, { selector, y = 16, x = 0, scale, stagger = 
     if (!targets.length) return;
     const from = { opacity: 0, y, x, duration, ease, stagger, delay, clearProps: "opacity,transform" };
     if (scale != null) from.scale = scale;
-    const tween = gsap.from(targets, from);
-    return () => { tween.progress(1).kill(); };
+    return guard(gsap.from(targets, from));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }

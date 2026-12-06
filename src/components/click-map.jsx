@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useMemo, useRef } from "react";
 import { Private, usePrivacy, usePrivateBlur } from "@/components/privacy";
 import { clickLocation, formatNumber } from "@/lib/format";
-import { gsap, reducedMotion } from "@/lib/motion";
+import { gsap, guard, reducedMotion } from "@/lib/motion";
 
 // Land mask for a 96 x 36 dot grid (3.75° cells, 80°N to 55°S), one bit per cell.
 const COLS = 96;
@@ -68,7 +68,7 @@ export function ClickMap({ clicks, selected, onSelect }) {
     if (!clipRect.current || revealed || reducedMotion()) return;
     revealed = true;
     const tween = gsap.from(clipRect.current, { attr: { width: 0 }, duration: 1.1, ease: "power2.inOut" });
-    return () => { tween.progress(1).kill(); };
+    return guard(tween);
   }, []);
 
   // Markers pop in when the set of places changes.
@@ -82,7 +82,7 @@ export function ClickMap({ clicks, selected, onSelect }) {
       stagger: 0.05,
       clearProps: "transform",
     });
-    return () => { tween.progress(1).kill(); };
+    return guard(tween);
   }, [placeKeys]);
 
   if (places.length === 0) return null;

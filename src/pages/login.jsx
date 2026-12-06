@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
 import { SHORT_HOST } from "@/lib/api";
 import { Private } from "@/components/privacy";
-import { gsap, reducedMotion } from "@/lib/motion";
+import { gsap, guard, reducedMotion } from "@/lib/motion";
 
 export function LoginPage() {
   const [key, setKey] = useState("");
@@ -19,13 +19,14 @@ export function LoginPage() {
 
   useLayoutEffect(() => {
     if (!rootRef.current || reducedMotion()) return;
-    const ctx = gsap.context(() => {
-      gsap.timeline({ defaults: { ease: "expo.out" } })
-        .from("[data-logo]", { scale: 0, rotate: -270, duration: 1.2, ease: "elastic.out(1, 0.5)" })
-        .from("[data-rise]", { y: 26, opacity: 0, duration: 0.8, stagger: 0.09 }, 0.15)
-        .from("form > *", { y: 14, opacity: 0, duration: 0.6, stagger: 0.07 }, 0.45);
-    }, rootRef);
-    return () => ctx.revert();
+    const q = gsap.utils.selector(rootRef);
+    // clearProps hands every element back to CSS when it lands, so nothing is left
+    // with a stale inline opacity (the submit button is dimmed by CSS while disabled).
+    const tl = gsap.timeline({ defaults: { ease: "expo.out" } })
+      .from(q("[data-logo]"), { scale: 0, rotate: -270, duration: 1.2, ease: "elastic.out(1, 0.5)", clearProps: "transform" })
+      .from(q("[data-rise]"), { y: 26, opacity: 0, duration: 0.8, stagger: 0.09, clearProps: "opacity,transform" }, 0.15)
+      .from(q("form > *"), { y: 14, opacity: 0, duration: 0.6, stagger: 0.07, clearProps: "opacity,transform" }, 0.45);
+    return guard(tl);
   }, []);
 
   const shake = () => {
