@@ -21,7 +21,12 @@ function useTheme() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
   const toggle = () => {
     const next = !dark;
-    document.documentElement.classList.toggle("dark", next);
+    const root = document.documentElement;
+    // Switch every colour in one frame instead of letting each element run its own transition.
+    root.classList.add("theme-switching");
+    root.classList.toggle("dark", next);
+    void root.offsetHeight;
+    setTimeout(() => root.classList.remove("theme-switching"), 0);
     localStorage.setItem("theme", next ? "dark" : "light");
     setDark(next);
   };
