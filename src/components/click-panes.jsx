@@ -3,6 +3,7 @@ import { ChevronDown, ChevronLeft, ChevronUp, CircleAlert, ExternalLink, Link2, 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ClickBars } from "@/components/click-bars";
+import { ClickMap } from "@/components/click-map";
 import { CopyButton, IconButton } from "@/components/icon-button";
 import { getShortUrl, SHORT_HOST } from "@/lib/api";
 import { clickCount, clickLocation, countryName, dailyBuckets, formatNumber, fullDate, timeAgo, topBy } from "@/lib/format";
@@ -257,6 +258,8 @@ export function ClickInfoPane({ show, link, clicks, index, onIndex, onBack, load
                 </p>
               </div>
             </div>
+
+            <ClickMap clicks={clicks} selected={click} onSelect={onIndex} />
 
             <InfoGroup title="Location">
               <InfoRow label="City" value={click.city} />
