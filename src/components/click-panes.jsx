@@ -1,20 +1,30 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { ChevronDown, ChevronLeft, ChevronUp, CircleAlert, ExternalLink, Link2, MapPin, MousePointerClick, RotateCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ClickBars } from "@/components/click-bars";
 import { ClickMap } from "@/components/click-map";
 import { CopyButton, IconButton } from "@/components/icon-button";
+import { Private, usePrivacy } from "@/components/privacy";
 import { getShortUrl, SHORT_HOST } from "@/lib/api";
-import { clickCount, clickLocation, countryName, dailyBuckets, formatNumber, fullDate, timeAgo, topBy } from "@/lib/format";
+import { clickCount, clickLocation, countryName, dailyBuckets, fullDate, timeAgo, topBy } from "@/lib/format";
+import { useEnter } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const ipOf = (c) => c?.IP || c?.ip || "";
 const ispOf = (c) => c?.ISP || c?.isp || "";
 
-export function Pane({ show, className, children, ...props }) {
+export function Pane({ show, active, className, children, ...props }) {
   return (
-    <section className={cn(show ? "flex" : "hidden", "min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border bg-card lg:flex", className)} {...props}>
+    <section
+      className={cn(
+        show ? "flex" : "hidden",
+        "min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border bg-card transition-colors lg:flex",
+        active && "lg:border-foreground/60",
+        className
+      )}
+      {...props}
+    >
       {children}
     </section>
   );
@@ -27,8 +37,8 @@ export function PaneHeader({ className, children }) {
 export function PaneTitle({ children, count }) {
   return (
     <h2 className="mr-auto flex min-w-0 items-baseline gap-2 text-base font-semibold tracking-tight">
-      <span className="truncate">{children}</span>
-      {count != null && <span className="text-sm font-normal text-muted-foreground tabular-nums">{count}</span>}
+      <Private text={children} hide={false} scrambleIn className="truncate" />
+      {count != null && <Private text={count} className="text-sm font-normal text-muted-foreground tabular-nums" />}
     </h2>
   );
 }
@@ -42,8 +52,10 @@ function BackButton({ label, onClick }) {
 }
 
 export function EmptyState({ icon: Icon, title, children }) {
+  const ref = useRef(null);
+  useEnter(ref, [title], { y: 12, stagger: 0.08 });
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-2 px-8 py-12 text-center">
+    <div ref={ref} className="flex flex-1 flex-col items-center justify-center gap-2 px-8 py-12 text-center">
       <div className="mb-1 flex size-11 items-center justify-center rounded-full bg-muted">
         <Icon className="size-5 text-muted-foreground" />
       </div>
@@ -53,27 +65,33 @@ export function EmptyState({ icon: Icon, title, children }) {
   );
 }
 
-function Stat({ label, value, title }) {
+function Stat({ label, title, children }) {
   return (
     <div className="min-w-0 rounded-xl bg-muted px-3 py-2" title={title}>
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-0.5 truncate text-base font-semibold tabular-nums">{value}</div>
+      <div className="mt-0.5 truncate text-base font-semibold tabular-nums">{children}</div>
     </div>
   );
 }
 
 // Middle pane: the selected link and every click it received.
-export function ClicksPane({ show, link, record, clicks, loading, error, onRefresh, clickIndex, onSelectClick, onDelete, onBack }) {
+export function ClicksPane({ show, active, link, record, clicks, loading, error, onRefresh, clickIndex, onSelectClick, onDelete, onBack }) {
+  const privacy = usePrivacy();
   const buckets = useMemo(() => dailyBuckets(clicks, 14), [clicks]);
   const visitors = useMemo(() => new Set(clicks.map(ipOf).filter(Boolean)).size, [clicks]);
   const total = record ? Math.max(clickCount(record), clicks.length) : 0;
   const firstLoad = loading && !record?.clicks;
 
+  const summary = useRef(null);
+  const list = useRef(null);
+  useEnter(summary, [link?.id], { y: 10, stagger: 0.07 });
+  useEnter(list, [link?.id, firstLoad], { x: -14, y: 0, stagger: 0.03, duration: 0.5 });
+
   return (
-    <Pane show={show} aria-label="Clicks" className="w-full lg:w-[24rem] xl:w-[28rem]">
+    <Pane show={show} active={active} aria-label="Clicks" className="w-full lg:w-[24rem] xl:w-[28rem]">
       <PaneHeader>
         <BackButton label="Links" onClick={onBack} />
-        <PaneTitle count={link && !firstLoad ? formatNumber(total) : null}>Clicks</PaneTitle>
+        <PaneTitle count={link && !firstLoad ? String(total) : null}>Clicks</PaneTitle>
         {link && (
           <>
             <IconButton label="Refresh clicks" side="bottom" onClick={onRefresh} disabled={loading}>
@@ -93,20 +111,22 @@ export function ClicksPane({ show, link, record, clicks, loading, error, onRefre
         <EmptyState icon={Link2} title="No link selected">Pick a link to see its clicks.</EmptyState>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-          <div className="space-y-3 border-b p-4">
+          <div ref={summary} className="space-y-3 border-b p-4">
             <div>
               <div className="flex items-center gap-1 font-mono text-sm font-medium">
-                <span className="truncate"><span className="text-muted-foreground">{SHORT_HOST}/</span>{link.id}</span>
+                <span className="truncate">
+                  <span className="text-muted-foreground">{SHORT_HOST}/</span><Private text={link.id} />
+                </span>
                 <CopyButton text={getShortUrl(link.id)} toastLabel="Short link copied" className="shrink-0" />
               </div>
               <a
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                title={link.url}
+                title={privacy ? undefined : link.url}
                 className="block truncate text-sm text-muted-foreground underline-offset-3 hover:text-foreground hover:underline"
               >
-                {link.url}
+                <Private text={link.url} />
               </a>
             </div>
             {firstLoad ? (
@@ -114,13 +134,11 @@ export function ClicksPane({ show, link, record, clicks, loading, error, onRefre
             ) : (
               <>
                 <div className="grid grid-cols-3 gap-2">
-                  <Stat label="Clicks" value={formatNumber(total)} />
-                  <Stat label="Visitors" value={formatNumber(visitors)} title="Unique IP addresses" />
-                  <Stat
-                    label="Last click"
-                    value={clicks[0]?.timestamp ? timeAgo(clicks[0].timestamp) : "Never"}
-                    title={fullDate(clicks[0]?.timestamp)}
-                  />
+                  <Stat label="Clicks"><Private number={total} /></Stat>
+                  <Stat label="Visitors" title="Unique IP addresses"><Private number={visitors} /></Stat>
+                  <Stat label="Last click" title={privacy ? undefined : fullDate(clicks[0]?.timestamp)}>
+                    <Private text={clicks[0]?.timestamp ? timeAgo(clicks[0].timestamp) : "Never"} />
+                  </Stat>
                 </div>
                 {clicks.length > 0 && <ClickBars buckets={buckets} labels className="h-20 pb-5" />}
               </>
@@ -150,11 +168,12 @@ export function ClicksPane({ show, link, record, clicks, loading, error, onRefre
               </EmptyState>
             )
           ) : (
-            <ul className="space-y-0.5 p-2">
+            <ul ref={list} className="space-y-0.5 p-2">
               {clicks.map((c, i) => (
                 <li key={i}>
                   <button
                     type="button"
+                    data-click-index={i}
                     onClick={() => onSelectClick(i)}
                     aria-current={i === clickIndex ? "true" : undefined}
                     className={cn(
@@ -163,12 +182,15 @@ export function ClicksPane({ show, link, record, clicks, loading, error, onRefre
                     )}
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium">{clickLocation(c)}</span>
-                      <span className="block truncate font-mono text-xs text-muted-foreground">{ipOf(c) || "No IP"}</span>
+                      <Private text={clickLocation(c)} className="block truncate text-sm font-medium" />
+                      <Private text={ipOf(c) || "No IP"} className="block truncate font-mono text-xs text-muted-foreground" />
                     </span>
-                    <time className="shrink-0 text-xs text-muted-foreground" title={fullDate(c.timestamp)}>
-                      {timeAgo(c.timestamp)}
-                    </time>
+                    <Private
+                      as="time"
+                      text={timeAgo(c.timestamp)}
+                      title={privacy ? undefined : fullDate(c.timestamp)}
+                      className="shrink-0 text-xs text-muted-foreground"
+                    />
                   </button>
                 </li>
               ))}
@@ -189,14 +211,14 @@ function InfoGroup({ title, children }) {
   );
 }
 
-function InfoRow({ label, value, mono, copy, children }) {
-  if (!value && !children) return null;
+function InfoRow({ label, value, mono, copy }) {
+  if (!value) return null;
   return (
     <div className="flex min-h-11 items-center justify-between gap-4 py-1.5">
       <dt className="shrink-0 text-sm text-muted-foreground">{label}</dt>
       <dd className={cn("flex min-w-0 items-center gap-1 text-right text-sm font-medium", mono && "font-mono")}>
-        {children || <span className="break-words">{value}</span>}
-        {copy && value && <CopyButton text={String(value)} label={`Copy ${label.toLowerCase()}`} toastLabel={`${label} copied`} className="-mr-2 shrink-0" />}
+        <Private text={value} className="break-words" />
+        {copy && <CopyButton text={String(value)} label={`Copy ${label.toLowerCase()}`} toastLabel={`${label} copied`} className="-mr-2 shrink-0" />}
       </dd>
     </div>
   );
@@ -215,11 +237,15 @@ export function ClickInfoPane({ show, link, clicks, index, onIndex, onBack, load
     : [];
   const hasCoords = click?.latitude && click?.longitude;
 
+  // Sections cascade in for each click; the map stays put so only its markers move.
+  const body = useRef(null);
+  useEnter(body, [link?.id, index, !!click], { selector: ":scope > :not(figure)", y: 18, stagger: 0.06 });
+
   return (
-    <Pane show={show} aria-label="Click info" className="flex-1">
+    <Pane show={show} aria-label="Click info" className="w-full flex-1">
       <PaneHeader>
         <BackButton label="Clicks" onClick={onBack} />
-        <PaneTitle count={click ? `${index + 1} of ${formatNumber(clicks.length)}` : null}>Click info</PaneTitle>
+        <PaneTitle count={click ? `${index + 1} of ${clicks.length}` : null}>Click info</PaneTitle>
         {click && (
           <>
             <IconButton label="Newer click" side="bottom" onClick={() => onIndex(index - 1)} disabled={index === 0}>
@@ -246,16 +272,18 @@ export function ClickInfoPane({ show, link, clicks, index, onIndex, onBack, load
         )
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <div key={`${link?.id}-${index}`} className="mx-auto max-w-2xl space-y-6 p-4 sm:p-6 animate-in fade-in duration-200">
+          <div ref={body} className="mx-auto max-w-2xl space-y-6 p-4 sm:p-6">
             <div className="flex items-start gap-3.5">
               <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
                 <MapPin className="size-5" />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-xl font-semibold tracking-tight">{clickLocation(click)}</p>
-                <p className="text-sm text-muted-foreground">
-                  {timeAgo(click.timestamp)}{fullDate(click.timestamp) && ` · ${fullDate(click.timestamp)}`}
-                </p>
+                <Private as="p" text={clickLocation(click)} className="truncate text-xl font-semibold tracking-tight" />
+                <Private
+                  as="p"
+                  text={`${timeAgo(click.timestamp)}${fullDate(click.timestamp) ? ` · ${fullDate(click.timestamp)}` : ""}`}
+                  className="text-sm text-muted-foreground"
+                />
               </div>
             </div>
 
@@ -266,9 +294,7 @@ export function ClickInfoPane({ show, link, clicks, index, onIndex, onBack, load
               <InfoRow label="Region" value={click.region} />
               <InfoRow label="Country" value={click.country && `${countryName(click.country)} (${click.country})`} />
               <InfoRow label="Postal code" value={click.postalCode} />
-              {hasCoords && (
-                <InfoRow label="Coordinates" value={`${click.latitude}, ${click.longitude}`} mono copy />
-              )}
+              {hasCoords && <InfoRow label="Coordinates" value={`${click.latitude}, ${click.longitude}`} mono copy />}
               {!click.city && !click.region && !click.country && !click.postalCode && !hasCoords && (
                 <InfoRow label="Location" value="Unknown" />
               )}
@@ -284,7 +310,7 @@ export function ClickInfoPane({ show, link, clicks, index, onIndex, onBack, load
             {sameVisitor.length > 1 && (
               <section>
                 <h3 className="mb-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                  Same visitor · {sameVisitor.length} clicks
+                  Same visitor · <Private number={sameVisitor.length} /> clicks
                 </h3>
                 <ul className="divide-y overflow-hidden rounded-xl bg-background ring-1 ring-border">
                   {sameVisitor.slice(0, 8).map((c) => {
@@ -297,8 +323,8 @@ export function ClickInfoPane({ show, link, clicks, index, onIndex, onBack, load
                           disabled={i === index}
                           className="flex min-h-11 w-full items-center justify-between gap-4 px-4 text-left text-sm outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:font-medium disabled:hover:bg-transparent"
                         >
-                          <span>{fullDate(c.timestamp) || "Unknown time"}</span>
-                          <span className="text-xs text-muted-foreground">{i === index ? "This click" : timeAgo(c.timestamp)}</span>
+                          <Private text={fullDate(c.timestamp) || "Unknown time"} />
+                          <Private text={i === index ? "This click" : timeAgo(c.timestamp)} className="text-xs text-muted-foreground" />
                         </button>
                       </li>
                     );
@@ -316,8 +342,8 @@ export function ClickInfoPane({ show, link, clicks, index, onIndex, onBack, load
                   {countries.map(({ key, count }) => (
                     <li key={key} className="relative flex items-center justify-between overflow-hidden rounded-lg px-3 py-1.5 text-sm">
                       <span className="absolute inset-y-0 left-0 rounded-lg bg-foreground/20" style={{ width: `${(count / countries[0].count) * 100}%` }} />
-                      <span className={cn("relative truncate", key === click.country && "font-medium")}>{countryName(key)}</span>
-                      <span className="relative text-muted-foreground tabular-nums">{formatNumber(count)}</span>
+                      <Private text={countryName(key)} className={cn("relative truncate", key === click.country && "font-medium")} />
+                      <Private number={count} className="relative text-muted-foreground tabular-nums" />
                     </li>
                   ))}
                 </ul>

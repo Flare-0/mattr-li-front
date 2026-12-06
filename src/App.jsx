@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ToastProvider } from "@/components/toast";
 import { LoginPage } from "@/pages/login";
 import { Dashboard } from "@/pages/dashboard";
+import { usePressMotion } from "@/lib/motion";
 
 function ProtectedDashboard() {
   const { apiKey, isValid, loading } = useAuth();
@@ -19,6 +20,7 @@ function ProtectedDashboard() {
 }
 
 export default function App() {
+  usePressMotion();
   return (
     <BrowserRouter>
       <AuthProvider>

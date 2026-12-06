@@ -1,30 +1,50 @@
+import { useLayoutEffect, useRef } from "react";
+import { usePrivacy, usePrivateBlur } from "@/components/privacy";
+import { gsap, reducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const dayLabel = (d) => d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
 // Bar chart of clicks per day. `buckets` comes from dailyBuckets().
 export function ClickBars({ buckets, className, labels = false }) {
+  const privacy = usePrivacy();
+  const chart = useRef(null);
+  usePrivateBlur(chart);
   const max = Math.max(1, ...buckets.map((b) => b.count));
   const total = buckets.reduce((n, b) => n + b.count, 0);
+  const signature = buckets.map((b) => b.count).join(",");
+
+  // Bars grow from the baseline whenever the data changes.
+  useLayoutEffect(() => {
+    if (reducedMotion()) return;
+    const tween = gsap.from(chart.current.querySelectorAll("[data-bar]"), {
+      scaleY: 0,
+      transformOrigin: "50% 100%",
+      duration: 0.7,
+      ease: "back.out(1.7)",
+      stagger: 0.025,
+      clearProps: "transform",
+    });
+    return () => { tween.progress(1).kill(); };
+  }, [signature]);
 
   return (
     <div className={className}>
       <div
+        ref={chart}
         role="img"
-        aria-label={`${total} clicks in the last ${buckets.length} days`}
+        aria-label={privacy ? "Clicks chart hidden" : `${total} clicks in the last ${buckets.length} days`}
         className={cn("flex h-full items-end", labels ? "gap-1" : "gap-px")}
       >
         {buckets.map((b) => (
           <div
             key={b.date.getTime()}
-            title={`${dayLabel(b.date)}: ${b.count} ${b.count === 1 ? "click" : "clicks"}`}
+            title={privacy ? undefined : `${dayLabel(b.date)}: ${b.count} ${b.count === 1 ? "click" : "clicks"}`}
             className="flex h-full flex-1 items-end"
           >
             <div
-              className={cn(
-                "w-full rounded-[2px] transition-[height] duration-300",
-                b.count ? "bg-chart-1" : "bg-foreground/30"
-              )}
+              data-bar
+              className={cn("w-full rounded-[2px]", b.count ? "bg-chart-1" : "bg-foreground/30")}
               style={{ height: b.count ? `${Math.max(12, (b.count / max) * 100)}%` : "2px" }}
             />
           </div>

@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowRight, Link2, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createUrl, getShortUrl, SHORT_HOST } from "@/lib/api";
 import { normalizeUrl } from "@/lib/format";
+import { gsap, reducedMotion, useEnter } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const field =
@@ -16,6 +17,14 @@ export function CreateLink({ onCreated }) {
   const [customId, setCustomId] = useState("");
   const [creating, setCreating] = useState(false);
   const [errors, setErrors] = useState({});
+  const formRef = useRef(null);
+  useEnter(formRef, [], { y: 12, stagger: 0.07, duration: 0.5 });
+
+  // A quick shake tells you the form was rejected.
+  const shake = () => {
+    if (reducedMotion()) return;
+    gsap.fromTo(formRef.current, { x: -8 }, { x: 0, duration: 0.5, ease: "elastic.out(1, 0.25)", clearProps: "transform" });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -28,6 +37,7 @@ export function CreateLink({ onCreated }) {
     else if (id.toLowerCase() === "api") next.id = "That name is reserved";
     setErrors(next);
     if (next.url || next.id) {
+      shake();
       document.getElementById(next.url ? "new-url" : "new-id")?.focus();
       return;
     }
@@ -51,12 +61,13 @@ export function CreateLink({ onCreated }) {
           : { form: err.message || "Couldn't create the link" }
       );
       setCreating(false);
+      shake();
       if (err.status === 409) document.getElementById("new-id")?.select();
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-4">
       <div>
         <label htmlFor="new-url" className="mb-1.5 block text-sm font-medium">Destination</label>
         <div className={cn(field, "gap-2.5")}>

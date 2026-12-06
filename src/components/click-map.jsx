@@ -1,5 +1,7 @@
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
+import { Private, usePrivacy, usePrivateBlur } from "@/components/privacy";
 import { clickLocation, formatNumber } from "@/lib/format";
+import { gsap, reducedMotion } from "@/lib/motion";
 
 // Land mask for a 96 x 36 dot grid (3.75° cells, 80°N to 55°S), one bit per cell.
 const COLS = 96;
@@ -42,16 +44,63 @@ export function ClickMap({ clicks, selected, onSelect }) {
     return [...byKey.values()].sort((a, b) => b.count - a.count);
   }, [clicks]);
 
+  const privacy = usePrivacy();
+  const svg = useRef(null);
+  usePrivateBlur(svg);
+  const selectedCoords = coordsOf(selected);
+  const selectedKey = selectedCoords && placeKey(selectedCoords);
+  const placeKeys = places.map((p) => p.key).join("|");
+
+  // The continents assemble dot by dot, once.
+  useLayoutEffect(() => {
+    if (!svg.current || reducedMotion()) return;
+    const tween = gsap.from(svg.current.querySelectorAll("[data-land] circle"), {
+      opacity: 0,
+      scale: 0,
+      transformOrigin: "50% 50%",
+      duration: 0.5,
+      ease: "back.out(2)",
+      stagger: { amount: 0.9, from: "random" },
+      clearProps: "opacity,transform",
+    });
+    return () => { tween.progress(1).kill(); };
+  }, []);
+
+  // Markers pop in when the set of places changes.
+  useLayoutEffect(() => {
+    if (!svg.current || reducedMotion()) return;
+    const tween = gsap.from(svg.current.querySelectorAll("[data-marker]"), {
+      scale: 0,
+      transformOrigin: "50% 50%",
+      duration: 0.7,
+      ease: "elastic.out(1, 0.5)",
+      stagger: 0.06,
+      delay: 0.25,
+      clearProps: "transform",
+    });
+    return () => { tween.progress(1).kill(); };
+  }, [placeKeys]);
+
+  // The selected place sends out a repeating pulse.
+  useLayoutEffect(() => {
+    const ring = svg.current?.querySelector("[data-pulse]");
+    if (!ring || reducedMotion()) return;
+    const tween = gsap.fromTo(
+      ring,
+      { scale: 1, opacity: 0.7, transformOrigin: "50% 50%" },
+      { scale: 2.6, opacity: 0, duration: 1.5, ease: "power2.out", repeat: -1, repeatDelay: 0.2 }
+    );
+    return () => { tween.kill(); };
+  }, [selectedKey, placeKeys]);
+
   if (places.length === 0) return null;
 
   const max = places[0].count;
-  const selectedCoords = coordsOf(selected);
-  const selectedKey = selectedCoords && placeKey(selectedCoords);
 
   return (
     <figure className="rounded-xl bg-background p-3 ring-1 ring-border">
-      <svg viewBox={`-1 -1 ${COLS + 2} ${ROWS + 2}`} className="block w-full" role="group" aria-label="Map of click locations">
-        <g className="fill-foreground/30" aria-hidden="true">
+      <svg ref={svg} viewBox={`-1 -1 ${COLS + 2} ${ROWS + 2}`} className="block w-full" role="group" aria-label="Map of click locations">
+        <g data-land className="fill-foreground/30" aria-hidden="true">
           {LAND_DOTS.map(([x, y]) => <circle key={`${x},${y}`} cx={x} cy={y} r="0.3" />)}
         </g>
         {places.map((p) => {
@@ -64,7 +113,7 @@ export function ClickMap({ clicks, selected, onSelect }) {
               key={p.key}
               role="button"
               tabIndex={0}
-              aria-label={label}
+              aria-label={privacy ? "Hidden location" : label}
               aria-current={active ? "true" : undefined}
               onClick={() => onSelect(p.index)}
               onKeyDown={(e) => {
@@ -72,12 +121,11 @@ export function ClickMap({ clicks, selected, onSelect }) {
               }}
               className="group cursor-pointer outline-none"
             >
-              <title>{label}</title>
+              {!privacy && <title>{label}</title>}
               <circle cx={x} cy={y} r={Math.max(r, 2.2)} fill="transparent" />
-              {active && (
-                <circle cx={x} cy={y} r={r + 0.9} className="origin-center animate-ping fill-foreground/50 [transform-box:fill-box]" />
-              )}
+              {active && <circle data-pulse cx={x} cy={y} r={r + 0.9} className="fill-foreground/50" />}
               <circle
+                data-marker
                 cx={x}
                 cy={y}
                 r={r}
@@ -94,7 +142,7 @@ export function ClickMap({ clicks, selected, onSelect }) {
         })}
       </svg>
       <figcaption className="mt-2 flex items-center justify-between gap-3 px-1 text-xs text-muted-foreground">
-        <span>{formatNumber(places.length)} {places.length === 1 ? "location" : "locations"}</span>
+        <span><Private number={places.length} /> {places.length === 1 ? "location" : "locations"}</span>
         <span className="flex items-center gap-1.5">
           <span className="size-2 rounded-full bg-foreground ring-2 ring-foreground/40" />This click
           <span className="ml-2 size-2 rounded-full bg-foreground/55" />Other clicks
