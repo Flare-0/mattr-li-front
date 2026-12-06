@@ -156,7 +156,7 @@
 }
 
 [data-blurred="1"] {
-  filter: blur(7px);
+  filter: blur(2px);
   transition: filter 0.35s ease 0.45s;
 }
 
