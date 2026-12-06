@@ -151,12 +151,12 @@
    only whole blocks such as charts and the map use a real blur. */
 [data-masked="1"] {
   -webkit-text-fill-color: transparent;
-  text-shadow: 0 0 7px currentColor;
+  text-shadow: 0 0 2px currentColor;
   user-select: none;
 }
 
 [data-blurred="1"] {
-  filter: blur(2px);
+  filter: blur(7px);
   transition: filter 0.35s ease 0.45s;
 }
 
