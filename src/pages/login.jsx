@@ -54,7 +54,7 @@ export function LoginPage() {
     <main className="flex min-h-dvh items-center justify-center p-6">
       <div ref={rootRef} className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center text-center">
-          <img data-logo src="/mattr.svg" alt="" className="mb-5 size-14 rounded-2xl ring-1 ring-border" />
+          <img data-logo src="/mattr.svg" alt="" className="mb-5 size-14 rounded-2xl ring-1 ring-border will-change-transform" />
           <Private as="h1" data-rise text="Sign in to Dash" hide={false} scrambleIn className="text-2xl font-semibold tracking-tight" />
           <p data-rise className="mt-1.5 text-sm text-muted-foreground">
             Short links and click analytics for <span className="font-mono">{SHORT_HOST}</span>

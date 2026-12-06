@@ -30,12 +30,17 @@ export function scrambleTo(el, from, to, { duration = 0.6, delay = 0, onComplete
     return null;
   }
   const state = { p: 0 };
+  let last = 0;
   return gsap.to(state, {
     p: 1,
     duration,
     delay,
     ease: "power2.inOut",
     onUpdate() {
+      // Flickering text reads fine at ~20 updates a second; every frame is wasted layout.
+      const now = performance.now();
+      if (now - last < 45) return;
+      last = now;
       const len = Math.round(a.length + (b.length - a.length) * state.p);
       const done = Math.floor(len * state.p);
       let out = "";

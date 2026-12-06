@@ -17,16 +17,18 @@ export function ClickBars({ buckets, className, labels = false }) {
   // Bars grow from the baseline whenever the data changes.
   useLayoutEffect(() => {
     if (reducedMotion()) return;
-    const tween = gsap.from(chart.current.querySelectorAll("[data-bar]"), {
+    // The big chart staggers bar by bar; the small sparklines rise as one piece,
+    // so a long list of links doesn't mean hundreds of tweens.
+    const tween = gsap.from(labels ? chart.current.querySelectorAll("[data-bar]") : chart.current, {
       scaleY: 0,
       transformOrigin: "50% 100%",
-      duration: 0.7,
+      duration: labels ? 0.7 : 0.6,
       ease: "back.out(1.7)",
-      stagger: 0.025,
+      stagger: labels ? 0.025 : 0,
       clearProps: "transform",
     });
     return () => { tween.progress(1).kill(); };
-  }, [signature]);
+  }, [signature, labels]);
 
   return (
     <div className={className}>

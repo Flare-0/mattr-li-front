@@ -398,7 +398,7 @@ export function Dashboard() {
     <PrivacyContext.Provider value={privacy}>
       <div className="flex h-dvh flex-col overflow-hidden">
         <header ref={headerRef} className="flex h-14 shrink-0 items-center gap-3 px-4 pt-1">
-          <img ref={logoRef} src="/mattr.svg" alt="" onPointerEnter={spinLogo} className="size-7 rounded-lg" />
+          <img ref={logoRef} src="/mattr.svg" alt="" onPointerEnter={spinLogo} className="size-7 rounded-lg will-change-transform" />
           <Private text="Dash" hide={false} scrambleIn className="font-semibold tracking-tight" />
           <span className="hidden rounded-full bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground sm:inline">
             {SHORT_HOST}
