@@ -37,7 +37,7 @@ function LinkCard({ item, selected, flash, onSelect }) {
     <li
       className={cn(
         "group relative rounded-xl ring-1 transition-colors",
-        selected ? "bg-card ring-border lg:bg-muted lg:ring-foreground" : "bg-card ring-border hover:bg-muted/60",
+        selected ? "bg-background ring-border lg:bg-muted lg:ring-foreground" : "bg-background ring-border hover:bg-muted/60",
         flash && "row-flash"
       )}
     >
@@ -245,7 +245,7 @@ export function Dashboard() {
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
+      <header className="flex h-14 shrink-0 items-center gap-3 px-4 pt-1">
         <img src="/mattr.svg" alt="" className="size-7 rounded-lg" />
         <span className="font-semibold tracking-tight">Dash</span>
         <span className="hidden rounded-full bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground sm:inline">
@@ -265,8 +265,8 @@ export function Dashboard() {
         </Button>
       </header>
 
-      <main className="flex min-h-0 flex-1">
-        <Pane show={view === "links"} aria-label="Links" className="w-full border-r lg:w-80 xl:w-[22rem]">
+      <main className="flex min-h-0 flex-1 gap-3 p-3">
+        <Pane show={view === "links"} aria-label="Links" className="w-full lg:w-80 xl:w-[22rem]">
           <PaneHeader>
             <PaneTitle count={loading ? null : query.trim() ? `${visible.length} of ${urls.length}` : `${urls.length}${more}`}>
               Links

@@ -13,7 +13,7 @@ const ispOf = (c) => c?.ISP || c?.isp || "";
 
 export function Pane({ show, className, children, ...props }) {
   return (
-    <section className={cn(show ? "flex" : "hidden", "min-h-0 min-w-0 flex-col lg:flex", className)} {...props}>
+    <section className={cn(show ? "flex" : "hidden", "min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border bg-card lg:flex", className)} {...props}>
       {children}
     </section>
   );
@@ -69,7 +69,7 @@ export function ClicksPane({ show, link, record, clicks, loading, error, onRefre
   const firstLoad = loading && !record?.clicks;
 
   return (
-    <Pane show={show} aria-label="Clicks" className="border-r lg:w-[24rem] xl:w-[28rem]">
+    <Pane show={show} aria-label="Clicks" className="w-full lg:w-[24rem] xl:w-[28rem]">
       <PaneHeader>
         <BackButton label="Links" onClick={onBack} />
         <PaneTitle count={link && !firstLoad ? formatNumber(total) : null}>Clicks</PaneTitle>
@@ -135,9 +135,9 @@ export function ClicksPane({ show, link, record, clicks, loading, error, onRefre
           )}
 
           {firstLoad ? (
-            <ul aria-busy="true" className="divide-y">
+            <ul aria-busy="true" className="p-2">
               {[...Array(6)].map((_, i) => (
-                <li key={i} className="space-y-2 px-4 py-3">
+                <li key={i} className="space-y-2 px-3 py-2.5">
                   <Skeleton className="h-4 w-40" /><Skeleton className="h-3 w-28" />
                 </li>
               ))}
@@ -149,7 +149,7 @@ export function ClicksPane({ show, link, record, clicks, loading, error, onRefre
               </EmptyState>
             )
           ) : (
-            <ul className="divide-y">
+            <ul className="space-y-0.5 p-2">
               {clicks.map((c, i) => (
                 <li key={i}>
                   <button
@@ -157,8 +157,8 @@ export function ClicksPane({ show, link, record, clicks, loading, error, onRefre
                     onClick={() => onSelectClick(i)}
                     aria-current={i === clickIndex ? "true" : undefined}
                     className={cn(
-                      "flex w-full items-baseline justify-between gap-4 px-4 py-3 text-left outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-                      i === clickIndex && "lg:bg-muted lg:hover:bg-muted lg:shadow-[inset_2px_0_0_var(--chart-1)]"
+                      "flex w-full items-baseline justify-between gap-4 rounded-xl px-3 py-2.5 text-left outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                      i === clickIndex && "lg:bg-muted lg:hover:bg-muted"
                     )}
                   >
                     <span className="min-w-0">
@@ -183,7 +183,7 @@ function InfoGroup({ title, children }) {
   return (
     <section>
       <h3 className="mb-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">{title}</h3>
-      <dl className="divide-y rounded-xl bg-card px-4 ring-1 ring-border">{children}</dl>
+      <dl className="divide-y rounded-xl bg-background px-4 ring-1 ring-border">{children}</dl>
     </section>
   );
 }
@@ -283,7 +283,7 @@ export function ClickInfoPane({ show, link, clicks, index, onIndex, onBack, load
                 <h3 className="mb-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                   Same visitor · {sameVisitor.length} clicks
                 </h3>
-                <ul className="divide-y rounded-xl bg-card ring-1 ring-border">
+                <ul className="divide-y overflow-hidden rounded-xl bg-background ring-1 ring-border">
                   {sameVisitor.slice(0, 8).map((c) => {
                     const i = clicks.indexOf(c);
                     return (
@@ -292,7 +292,7 @@ export function ClickInfoPane({ show, link, clicks, index, onIndex, onBack, load
                           type="button"
                           onClick={() => onIndex(i)}
                           disabled={i === index}
-                          className="flex min-h-11 w-full items-center justify-between gap-4 px-4 text-left text-sm outline-none transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:font-medium disabled:hover:bg-transparent"
+                          className="flex min-h-11 w-full items-center justify-between gap-4 px-4 text-left text-sm outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:font-medium disabled:hover:bg-transparent"
                         >
                           <span>{fullDate(c.timestamp) || "Unknown time"}</span>
                           <span className="text-xs text-muted-foreground">{i === index ? "This click" : timeAgo(c.timestamp)}</span>
