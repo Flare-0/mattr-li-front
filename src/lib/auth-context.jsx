@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { verifyApiKey } from "@/lib/api";
 
 const AuthContext = createContext(null);
@@ -10,36 +10,34 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const stored = localStorage.getItem("api_key");
-    if (stored) {
-      setApiKey(stored);
-      verifyApiKey(stored).then(setIsValid).finally(() => setLoading(false));
-    } else {
+    if (!stored) {
       setLoading(false);
+      return;
     }
+    setApiKey(stored);
+    verifyApiKey(stored)
+      .then(setIsValid)
+      // Offline: keep the stored key and let the dashboard show its own error state.
+      .catch(() => setIsValid(true))
+      .finally(() => setLoading(false));
   }, []);
 
-  const login = async (key) => {
+  // Resolves true/false for valid/invalid keys; rejects when the server is unreachable.
+  const login = useCallback(async (rawKey) => {
+    const key = rawKey.trim();
+    const valid = await verifyApiKey(key);
+    if (!valid) return false;
     localStorage.setItem("api_key", key);
     setApiKey(key);
-    const res = await fetch("https://dev.mattr.art/api/verify", {
-      headers: { "X-Auth-Key": key },
-    });
-    const data = await res.json();
-    if (data.valid === true) {
-      setIsValid(true);
-      return true;
-    }
-    localStorage.removeItem("api_key");
-    setApiKey(null);
-    setIsValid(false);
-    return false;
-  };
+    setIsValid(true);
+    return true;
+  }, []);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem("api_key");
     setApiKey(null);
     setIsValid(null);
-  };
+  }, []);
 
   return (
     <AuthContext.Provider value={{ apiKey, isValid, loading, login, logout }}>
