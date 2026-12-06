@@ -37,7 +37,7 @@ function LinkCard({ item, selected, flash, onSelect }) {
     <li
       className={cn(
         "group relative rounded-xl ring-1 transition-colors",
-        selected ? "bg-card ring-foreground/10 lg:bg-muted lg:ring-foreground/25" : "bg-card ring-foreground/10 hover:bg-muted/50",
+        selected ? "bg-card ring-border lg:bg-muted lg:ring-foreground" : "bg-card ring-border hover:bg-muted/60",
         flash && "row-flash"
       )}
     >
@@ -52,7 +52,7 @@ function LinkCard({ item, selected, flash, onSelect }) {
           <span className="text-muted-foreground">/</span>{item.id}
         </span>
         <span className="mt-0.5 block truncate text-xs text-muted-foreground" title={item.url}>
-          <span className="text-foreground/80">{host}</span>{rest}
+          <span className="text-foreground">{host}</span>{rest}
         </span>
         <span className="mt-2.5 flex items-end justify-between gap-3">
           <span className="text-xs text-muted-foreground">
@@ -74,7 +74,7 @@ function LinkCard({ item, selected, flash, onSelect }) {
 function DeleteDialog({ item, busy, onCancel, onConfirm }) {
   return (
     <Dialog open={!!item} onOpenChange={(open) => !open && !busy && onCancel()}>
-      <DialogContent showCloseButton={false} className="gap-5 sm:max-w-sm">
+      <DialogContent showCloseButton={false} className="gap-5 ring-border sm:max-w-sm">
         <DialogHeader>
           <DialogTitle className="leading-normal">Delete this link?</DialogTitle>
           <DialogDescription>
@@ -84,7 +84,7 @@ function DeleteDialog({ item, busy, onCancel, onConfirm }) {
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild><Button variant="outline" disabled={busy}>Cancel</Button></DialogClose>
-          <Button onClick={onConfirm} disabled={busy} className="bg-destructive text-white hover:bg-destructive/85">
+          <Button onClick={onConfirm} disabled={busy} className="bg-destructive text-primary-foreground hover:bg-destructive/85">
             {busy && <RotateCw className="animate-spin" />}Delete link
           </Button>
         </DialogFooter>
@@ -245,7 +245,7 @@ export function Dashboard() {
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b bg-background/75 px-4 backdrop-blur-md">
+      <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
         <img src="/mattr.svg" alt="" className="size-7 rounded-lg" />
         <span className="font-semibold tracking-tight">Dash</span>
         <span className="hidden rounded-full bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground sm:inline">
@@ -304,7 +304,7 @@ export function Dashboard() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Escape") { setQuery(""); e.currentTarget.blur(); } }}
-                className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground/70 md:text-sm [&::-webkit-search-cancel-button]:hidden"
+                className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-sm [&::-webkit-search-cancel-button]:hidden"
               />
               {query ? (
                 <button
@@ -323,7 +323,7 @@ export function Dashboard() {
 
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-3">
             {error && (
-              <div role="alert" className="mb-3 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
+              <div role="alert" className="mb-3 rounded-xl bg-destructive/15 p-3 text-sm text-destructive">
                 <p className="flex items-start gap-2"><CircleAlert className="mt-0.5 size-4 shrink-0" />{error}</p>
                 <Button variant="outline" size="sm" className="mt-2.5" onClick={loadUrls} disabled={refreshing}>Try again</Button>
               </div>
@@ -388,7 +388,7 @@ export function Dashboard() {
       </main>
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="gap-5 sm:max-w-md">
+        <DialogContent className="gap-5 ring-border sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="leading-normal">New short link</DialogTitle>
             <DialogDescription>It&apos;s copied to your clipboard as soon as it&apos;s created.</DialogDescription>

@@ -33,14 +33,14 @@ export function LoginPage() {
     <main className="flex min-h-dvh items-center justify-center p-6">
       <div className="w-full max-w-sm animate-in fade-in slide-in-from-bottom-2 duration-300">
         <div className="mb-8 flex flex-col items-center text-center">
-          <img src="/mattr.svg" alt="" className="mb-5 size-14 rounded-2xl ring-1 ring-foreground/10" />
+          <img src="/mattr.svg" alt="" className="mb-5 size-14 rounded-2xl ring-1 ring-border" />
           <h1 className="text-2xl font-semibold tracking-tight">Sign in to Dash</h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
             Short links and click analytics for <span className="font-mono">{SHORT_HOST}</span>
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
+        <form onSubmit={handleSubmit} className="rounded-2xl bg-card p-5 ring-1 ring-border">
           <label htmlFor="api-key" className="mb-2 block text-sm font-medium">API key</label>
           <div className="flex h-11 items-center gap-2.5 rounded-4xl border border-input bg-input/30 pr-1.5 pl-4 transition-colors focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 has-[input[aria-invalid=true]]:border-destructive">
             <KeyRound className="size-4 shrink-0 text-muted-foreground" />
@@ -57,7 +57,7 @@ export function LoginPage() {
               disabled={submitting}
               aria-invalid={!!error}
               aria-describedby="api-key-help"
-              className="h-full min-w-0 flex-1 bg-transparent font-mono text-base outline-none placeholder:font-sans placeholder:text-muted-foreground/70 md:text-sm"
+              className="h-full min-w-0 flex-1 bg-transparent font-mono text-base outline-none placeholder:font-sans placeholder:text-muted-foreground md:text-sm"
             />
             <Button
               type="button"

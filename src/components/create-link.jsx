@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const field =
   "flex h-11 items-center rounded-4xl border border-input bg-input/30 px-4 transition-colors focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:ring-destructive/20";
 const bareInput =
-  "h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground/70 disabled:opacity-50 md:text-sm";
+  "h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground disabled:opacity-50 md:text-sm";
 
 // Form for a new short link. Calls onCreated({ id, url }, copiedToClipboard).
 export function CreateLink({ onCreated }) {

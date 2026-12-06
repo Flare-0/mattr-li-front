@@ -23,7 +23,7 @@ export function ClickBars({ buckets, className, labels = false }) {
             <div
               className={cn(
                 "w-full rounded-[2px] transition-[height] duration-300",
-                b.count ? "bg-chart-1" : "bg-foreground/10"
+                b.count ? "bg-chart-1" : "bg-foreground/30"
               )}
               style={{ height: b.count ? `${Math.max(12, (b.count / max) * 100)}%` : "2px" }}
             />

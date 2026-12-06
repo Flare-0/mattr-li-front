@@ -54,7 +54,7 @@ export function EmptyState({ icon: Icon, title, children }) {
 
 function Stat({ label, value, title }) {
   return (
-    <div className="min-w-0 rounded-xl bg-muted/50 px-3 py-2" title={title}>
+    <div className="min-w-0 rounded-xl bg-muted px-3 py-2" title={title}>
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className="mt-0.5 truncate text-base font-semibold tabular-nums">{value}</div>
     </div>
@@ -127,7 +127,7 @@ export function ClicksPane({ show, link, record, clicks, loading, error, onRefre
           </div>
 
           {error && (
-            <div role="alert" className="m-4 flex items-center gap-3 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <div role="alert" className="m-4 flex items-center gap-3 rounded-xl bg-destructive/15 px-4 py-3 text-sm text-destructive">
               <CircleAlert className="size-4 shrink-0" />
               <span className="min-w-0 flex-1">{error}</span>
               <Button variant="outline" size="sm" onClick={onRefresh}>Retry</Button>
@@ -157,7 +157,7 @@ export function ClicksPane({ show, link, record, clicks, loading, error, onRefre
                     onClick={() => onSelectClick(i)}
                     aria-current={i === clickIndex ? "true" : undefined}
                     className={cn(
-                      "flex w-full items-baseline justify-between gap-4 px-4 py-3 text-left outline-none transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                      "flex w-full items-baseline justify-between gap-4 px-4 py-3 text-left outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                       i === clickIndex && "lg:bg-muted lg:hover:bg-muted lg:shadow-[inset_2px_0_0_var(--chart-1)]"
                     )}
                   >
@@ -183,7 +183,7 @@ function InfoGroup({ title, children }) {
   return (
     <section>
       <h3 className="mb-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">{title}</h3>
-      <dl className="divide-y rounded-xl bg-card px-4 ring-1 ring-foreground/10">{children}</dl>
+      <dl className="divide-y rounded-xl bg-card px-4 ring-1 ring-border">{children}</dl>
     </section>
   );
 }
@@ -247,7 +247,7 @@ export function ClickInfoPane({ show, link, clicks, index, onIndex, onBack, load
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div key={`${link?.id}-${index}`} className="mx-auto max-w-2xl space-y-6 p-4 sm:p-6 animate-in fade-in duration-200">
             <div className="flex items-start gap-3.5">
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-chart-1/15 text-chart-1">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
                 <MapPin className="size-5" />
               </div>
               <div className="min-w-0">
@@ -283,7 +283,7 @@ export function ClickInfoPane({ show, link, clicks, index, onIndex, onBack, load
                 <h3 className="mb-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
                   Same visitor · {sameVisitor.length} clicks
                 </h3>
-                <ul className="divide-y rounded-xl bg-card ring-1 ring-foreground/10">
+                <ul className="divide-y rounded-xl bg-card ring-1 ring-border">
                   {sameVisitor.slice(0, 8).map((c) => {
                     const i = clicks.indexOf(c);
                     return (
@@ -292,7 +292,7 @@ export function ClickInfoPane({ show, link, clicks, index, onIndex, onBack, load
                           type="button"
                           onClick={() => onIndex(i)}
                           disabled={i === index}
-                          className="flex min-h-11 w-full items-center justify-between gap-4 px-4 text-left text-sm outline-none transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:font-medium disabled:hover:bg-transparent"
+                          className="flex min-h-11 w-full items-center justify-between gap-4 px-4 text-left text-sm outline-none transition-colors first:rounded-t-xl last:rounded-b-xl hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:font-medium disabled:hover:bg-transparent"
                         >
                           <span>{fullDate(c.timestamp) || "Unknown time"}</span>
                           <span className="text-xs text-muted-foreground">{i === index ? "This click" : timeAgo(c.timestamp)}</span>
@@ -312,7 +312,7 @@ export function ClickInfoPane({ show, link, clicks, index, onIndex, onBack, load
                 <ul className="space-y-1">
                   {countries.map(({ key, count }) => (
                     <li key={key} className="relative flex items-center justify-between overflow-hidden rounded-lg px-3 py-1.5 text-sm">
-                      <span className="absolute inset-y-0 left-0 rounded-lg bg-chart-1/15" style={{ width: `${(count / countries[0].count) * 100}%` }} />
+                      <span className="absolute inset-y-0 left-0 rounded-lg bg-foreground/20" style={{ width: `${(count / countries[0].count) * 100}%` }} />
                       <span className={cn("relative truncate", key === click.country && "font-medium")}>{countryName(key)}</span>
                       <span className="relative text-muted-foreground tabular-nums">{formatNumber(count)}</span>
                     </li>
